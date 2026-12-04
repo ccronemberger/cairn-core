@@ -62,20 +62,10 @@ cp dev.env.example dev.env     # once; matches the compose services + dev secret
 ## 3. The binaries (host, live-reload)
 
 Install Go (see `go.mod`), Node.js and npm first. The Node version used by the
-project is recorded in `web/.nvmrc`. On first setup, install the protobuf
-generators in user-writable directories; no global npm install is required.
-`make dev-web` installs web dependencies and generates the TypeScript protobuf
-files when they are missing.
-
-```sh
-make proto-tools
-npm install --prefix "$HOME/.local/share/cairn-proto" @bufbuild/protoc-gen-es@2.12.0
-go_bin="$(go env GOBIN)"
-export PATH="${go_bin:-$(go env GOPATH)/bin}:$HOME/.local/share/cairn-proto/node_modules/.bin:$PATH"
-```
-
-Run the `go_bin` and `export PATH` lines in each shell that runs `make dev-web`,
-or add the equivalent directories to your shell configuration.
+project is recorded in `web/.nvmrc`. `make dev-web` installs web dependencies
+and generates the TypeScript protobuf files when their directory is missing.
+It does not detect changes to protobuf definitions: run `make proto`
+manually after changing them.
 
 ```sh
 make dev-server    # shell 2: cmd/server   — rebuilds + restarts on save (air)
@@ -131,7 +121,7 @@ identically — only the packaging differs:
 ## Production image (single distroless binary)
 
 ```sh
-make proto                                  # regenerate gen/ (not committed)
+make proto                                  # regenerate Go, TypeScript and OpenAPI code
 docker build -f docker/Dockerfile.core -t cairn .
 ```
 
